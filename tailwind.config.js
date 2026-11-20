@@ -6,7 +6,7 @@ export default {
     extend: {
       colors: {
         lm: {
-          ink: '#0d0e14', ink2: '#6a6f7d', ink3: '#a3a7b3',
+          ink: '#0d0e14', ink2: '#5a5f6d', ink3: '#676b78',
           line: '#e8e8ee', line2: '#d9dae2', canvas: '#f4f4f7', wash: '#f0f0f4', paper: '#ffffff',
           accent: '#5b4bf5', accent2: '#8578ff', soft: '#f0eeff', accentline: '#dcd7ff',
           allow: '#16a34a', allowbg: '#dcfce7', bad: '#b91c1c', badbg: '#fee2e2',
@@ -34,11 +34,17 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         serif: ['Georgia', 'Times New Roman', 'serif'],
         mono: ['JetBrains Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
       },
       animation: {
         'blink': 'blink 1s steps(2, start) infinite',
+        'marquee': 'marquee var(--marquee-dur, 60s) linear infinite',
       },
       keyframes: {
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
         blink: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0' },

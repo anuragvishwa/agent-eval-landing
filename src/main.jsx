@@ -1,11 +1,11 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { VideoPage } from './pages/VideoPage.jsx'
 
-createRoot(document.getElementById('root')).render(
+const tree = (
   <StrictMode>
     <BrowserRouter>
       <Routes>
@@ -13,5 +13,15 @@ createRoot(document.getElementById('root')).render(
         <Route path="/video" element={<VideoPage />} />
       </Routes>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 )
+
+// The build prerenders the landing page into #root (scripts/prerender.mjs).
+// On "/" React picks that HTML up; any other route starts from an empty root.
+const root = document.getElementById('root')
+if (window.location.pathname === '/' && root.firstElementChild) {
+  hydrateRoot(root, tree)
+} else {
+  root.textContent = ''
+  createRoot(root).render(tree)
+}

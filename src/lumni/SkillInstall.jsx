@@ -48,7 +48,7 @@ export function SkillInstall() {
       <div className="rounded-2xl bg-lm-ink text-[#e7e7ee] shadow-xl overflow-hidden">
         <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/10">
           <span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-          <span className="ml-3 font-mono text-xs text-white/50">~/my-agent</span>
+          <span className="ml-3 font-mono text-xs text-white/60">~/my-agent</span>
         </div>
         <div className="p-5 font-mono text-[12.5px] sm:text-[13px] leading-6 h-[260px] overflow-hidden">
           <div>
@@ -56,7 +56,7 @@ export function SkillInstall() {
             {typed.length < COMMAND.length && <span className="inline-block w-[7px] h-[14px] -mb-0.5 bg-white/80 animate-pulse" />}
           </div>
           {LINES.filter((l) => after >= l.at).map((l) => (
-            <div key={l.text} className={`whitespace-pre truncate ${l.ok ? 'text-[#9be7b0]' : l.dim ? 'text-white/45' : 'text-white/90'}`}>{l.text}</div>
+            <div key={l.text} className={`whitespace-pre truncate ${l.ok ? 'text-[#9be7b0]' : l.dim ? 'text-white/60' : 'text-white/90'}`}>{l.text}</div>
           ))}
         </div>
       </div>

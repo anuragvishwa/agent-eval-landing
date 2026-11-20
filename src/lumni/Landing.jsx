@@ -1,130 +1,98 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, Copy, Github, Play } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
+import { ArrowUpRight, Check, Github, Linkedin, Minus, Play, Plus } from 'lucide-react';
 import { AgentTimeline, STEPS } from './AgentTimeline';
-import { Art, Shot } from './Art';
+import { Bento } from './Bento';
 import { Catalog } from './Catalog';
-import { LiveDemo } from './LiveDemo';
-import { Zoom } from './Zoom';
+import { Pricing, RiskReport } from './Commercial';
 import { Film, openFilm } from './Film';
-import { SkillCommand, SkillInstall } from './SkillInstall';
+import { HeroArt } from './HeroArt';
+import { LiveDemo } from './LiveDemo';
+import { SkillInstall } from './SkillInstall';
+import { Zoom } from './Zoom';
 import {
-  GITHUB_URL, NPM_URL, PRIVACY_URL, SELF_HOST_URL, SIGNIN_URL, SIGNUP_URL, TERMS_URL, TRY_COMMAND,
+  CALL_LABEL, CopyCommand, Eyebrow, Heading, Note, Primary, Secondary, Section, Title, ease, rise,
+} from './ui';
+import {
+  DEMO_URL, GITHUB_URL, LINKEDIN_URL, NPM_URL, PRIVACY_URL, SELF_HOST_URL, SIGNIN_URL, SIGNUP_URL, TERMS_URL, TRY_COMMAND,
 } from '../lib/links';
 
-const rise = (i = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: i * 0.06 },
-});
-
 export function Landing() {
-  // The hero's "try the live demo" scrolls down to it.
-  const toDemo = () => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    <div className="min-h-screen bg-[#fbfaf7] text-lm-ink font-display antialiased selection:bg-lm-soft">
-      <Nav />
-      <main>
-        <Hero onDemo={toDemo} />
-        <LiveDemo />
-        <GetStarted />
-        <Features />
-        <Problems />
-        <Skill />
-        <OpenSource />
-        <Pricing />
-        <Faq />
-        <End />
-      </main>
-      <Footer />
-      <Zoom />
-      <Film />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div
+        className="min-h-screen bg-[#f2f2f5] text-lm-ink font-display antialiased selection:bg-lm-soft"
+        style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(13,14,20,.045) 0 1px, transparent 1px 9px)' }}
+      >
+        <Nav />
+        <main className="overflow-x-clip">
+          <Hero />
+          <Stack />
+          <HowItWorks />
+          <WhatYouGet />
+          <LiveDemo />
+          <Code />
+          <Decisions />
+          <Catches />
+          <Section id="report"><RiskReport /></Section>
+          <Section id="pricing"><Pricing /></Section>
+          <Faq />
+          <End />
+        </main>
+        <Footer />
+        <StickyCta />
+        <Zoom />
+        <Film />
+      </div>
+    </MotionConfig>
   );
 }
 
-/* ---------- pieces ---------- */
+/* ---------- nav ---------- */
 
 function Logo() {
   return (
-    <a href="/" className="flex items-center gap-2">
-      <span className="w-7 h-7 rounded-lg bg-lm-accent flex items-center justify-center">
-        <span className="w-2.5 h-2.5 rounded-full bg-lm-pop" />
+    <a href="/" className="flex items-center gap-2" aria-label="Lumni home">
+      <span className="relative w-[26px] h-[18px]" aria-hidden>
+        <span className="absolute left-0 top-0 w-[18px] h-[18px] rounded-full border-[2.5px] border-lm-ink" />
+        <span className="absolute right-0 top-0 w-[18px] h-[18px] rounded-full border-[2.5px] border-lm-accent" />
       </span>
       <span className="text-[17px] font-semibold tracking-tight">Lumni</span>
     </a>
   );
 }
 
-function Primary({ children, href = SIGNUP_URL, className = '' }) {
-  return (
-    <a href={href} className={`inline-flex items-center gap-2 rounded-full bg-lm-ink px-5 py-3 text-[15px] font-medium text-white hover:bg-black transition-colors ${className}`}>
-      {children}
-    </a>
-  );
-}
-
-function CopyCommand({ command }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch { /* still selectable */ }
-  };
-  return (
-    <button type="button" onClick={copy} className="group inline-flex items-center gap-3 rounded-full border border-lm-line2 bg-white pl-4 pr-3 py-2.5 font-mono text-[13px] hover:border-lm-ink3 transition-colors">
-      <span><span className="text-lm-ink3">$</span> {command}</span>
-      {copied ? <Check className="w-4 h-4 text-lm-allow" /> : <Copy className="w-4 h-4 text-lm-ink3 group-hover:text-lm-ink" />}
-    </button>
-  );
-}
-
-function Heading({ kicker, title, lead, center }) {
-  return (
-    <motion.div {...rise()} className={`max-w-2xl mb-12 sm:mb-14 ${center ? 'mx-auto text-center' : ''}`}>
-      {kicker && <div className="text-sm font-semibold text-lm-accent mb-3">{kicker}</div>}
-      <h2 className="text-[34px] sm:text-[46px] font-semibold tracking-[-0.035em] leading-[1.06]">{title}</h2>
-      {lead && <p className="mt-4 text-lg text-lm-ink2 leading-relaxed">{lead}</p>}
-    </motion.div>
-  );
-}
-
-const Section = ({ id, className = '', children }) => (
-  <section id={id} className={`px-5 sm:px-6 py-20 sm:py-28 scroll-mt-16 ${className}`}>
-    <div className="max-w-6xl mx-auto">{children}</div>
-  </section>
-);
-
-/* ---------- nav ---------- */
+const NAV = [['How it works', '#how'], ['Product', '#product'], ['Live demo', '#demo'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
 
 function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 10);
-    on();
-    window.addEventListener('scroll', on);
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  const [hover, setHover] = useState(null);
   return (
-    <nav className={`fixed inset-x-0 top-0 z-50 transition-all ${scrolled ? 'bg-[#fbfaf7]/85 backdrop-blur border-b border-lm-line' : 'bg-transparent'}`}>
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
+    <nav className="fixed inset-x-0 top-0 z-50 bg-[#fbfbfd]/85 backdrop-blur-md">
+      <div className="relative max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
         <Logo />
-        <div className="hidden md:flex items-center gap-7 text-[15px] text-lm-ink2">
-          <a href="#demo" className="hover:text-lm-ink">Live demo</a>
-          <a href="#product" className="hover:text-lm-ink">Product</a>
-          <a href="#skill" className="hover:text-lm-ink">Skill</a>
-          <a href="#open-source" className="hover:text-lm-ink">Open source</a>
-          <a href="#pricing" className="hover:text-lm-ink">Pricing</a>
-          <a href="/llms.txt" className="hover:text-lm-ink">Docs</a>
+        <LayoutGroup>
+          <div onMouseLeave={() => setHover(null)} className="hidden lg:flex items-center rounded-xl border border-lm-line bg-white/80 p-1 text-[14px] text-lm-ink2 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
+            {NAV.map(([l, h]) => (
+              <a key={h} href={h} onMouseEnter={() => setHover(h)} className="relative px-3 py-1.5 rounded-lg hover:text-lm-ink transition-colors">
+                {hover === h && <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-lg bg-lm-wash" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                <span className="relative">{l}</span>
+              </a>
+            ))}
+          </div>
+        </LayoutGroup>
+        <div className="flex items-center gap-3">
+          <span className="hidden xl:inline-flex items-center gap-2 font-mono text-[12px] text-lm-ink3">
+            <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-lm-allow opacity-50 animate-ping" /><span className="relative w-2 h-2 rounded-full bg-lm-allow" /></span>
+            watch-only by default
+          </span>
+          <a href={SIGNIN_URL} className="hidden sm:inline-flex rounded-[10px] border border-lm-line2 bg-white px-3 py-1.5 text-[14px] font-medium hover:border-lm-ink3 transition-colors">Sign in</a>
+          <Primary className="!py-1.5 !px-3 !text-[14px]">Book a call</Primary>
         </div>
-        <div className="flex items-center gap-4">
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hidden sm:block text-lm-ink2 hover:text-lm-ink"><Github className="w-5 h-5" /></a>
-          <a href={SIGNIN_URL} className="hidden sm:block text-[15px] text-lm-ink2 hover:text-lm-ink">Log in</a>
-          <a href={SIGNUP_URL} className="rounded-full bg-lm-ink px-4 py-2 text-sm font-medium text-white hover:bg-black">Start free</a>
-        </div>
+      </div>
+      <div className="relative max-w-[1320px] mx-auto h-px bg-lm-line">
+        <motion.div className="absolute inset-0 bg-lm-accent origin-left" style={{ scaleX: progress }} />
       </div>
     </nav>
   );
@@ -132,96 +100,158 @@ function Nav() {
 
 /* ---------- hero ---------- */
 
-function Hero({ onDemo }) {
-  const [step, setStep] = useState(0);
-  const seek = useRef(null);
-  const intro = (d) => ({ initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: d, ease: [0.22, 1, 0.36, 1] } });
+function Hero() {
+  const intro = (d) => ({ initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay: d, ease } });
   return (
-    <section className="relative pt-24 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-6 overflow-hidden">
-      <div className="max-w-[1320px] mx-auto grid lg:grid-cols-[minmax(340px,430px)_minmax(0,820px)] gap-10 lg:gap-14 items-center justify-between">
-        <div>
-          <motion.div {...intro(0)} className="flex flex-wrap items-center gap-2 mb-6">
-            <button
-              type="button"
-              onClick={onDemo}
-              className="inline-flex items-center gap-2 rounded-full border border-lm-line bg-white pl-1.5 pr-3.5 py-1.5 text-sm text-lm-ink2 hover:text-lm-ink"
-            >
-              <span className="rounded-full bg-lm-pop px-2 py-0.5 text-xs font-semibold text-lm-ink">Live</span>
-              Try the live demo <ArrowRight className="w-3 h-3" />
-            </button>
+    <section className="relative pt-16">
+      <div className="relative mx-auto max-w-[1320px] bg-[#fbfbfd] sm:border-x border-dashed border-lm-line2 overflow-hidden">
+        {/* isometric floor grid, fading out from the middle */}
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            backgroundImage: 'repeating-linear-gradient(30deg, transparent 0 43px, rgba(91,75,245,.07) 43px 44px), repeating-linear-gradient(150deg, transparent 0 43px, rgba(91,75,245,.07) 43px 44px)',
+            maskImage: 'radial-gradient(70% 60% at 50% 78%, #000 30%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(70% 60% at 50% 78%, #000 30%, transparent 75%)',
+          }}
+        />
+        <div className="relative px-5 sm:px-10 pt-12 sm:pt-16 text-center">
+          <motion.div {...intro(0)} className="flex justify-center">
             <a
               href="#film"
               onClick={(e) => { e.preventDefault(); openFilm(); }}
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-lm-ink2 hover:text-lm-ink"
+              className="group inline-flex items-center gap-2 rounded-full border border-lm-line bg-white pl-1 pr-3 py-1 text-[13.5px] text-lm-ink2 shadow-[0_1px_2px_rgba(0,0,0,.04)] hover:text-lm-ink"
             >
-              <span className="w-5 h-5 rounded-full bg-lm-ink text-white grid place-items-center"><Play className="w-2.5 h-2.5 fill-current ml-px" /></span>
-              Watch the 40s film
+              <span className="inline-flex items-center gap-1 rounded-full bg-lm-accent px-2 py-0.5 text-[11.5px] font-medium text-white"><Play className="w-3 h-3" aria-hidden /> Film</span>
+              See it catch a double refund in 40s
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
             </a>
           </motion.div>
-          <motion.h1 {...intro(0.05)} className="text-[42px] sm:text-[56px] font-semibold tracking-[-0.045em] leading-[1.02]">
-            AI agents that don’t step on each other.
-          </motion.h1>
-          <motion.p {...intro(0.1)} className="mt-5 text-lg sm:text-xl text-lm-ink2 leading-relaxed">
-            Lumni checks every action before it runs. No double refunds, no stale writes, no surprises.
-          </motion.p>
-          <motion.div {...intro(0.15)} className="mt-8 flex flex-wrap items-center gap-3">
-            <Primary>Start free <ArrowRight className="w-4 h-4" /></Primary>
+          {/* The headline paints without a fade: it is the page's largest text. */}
+          <h1 className="mt-7 mx-auto max-w-[1020px] text-[38px] sm:text-[58px] lg:text-[68px] font-medium tracking-[-0.05em] leading-[1.02]">
+            Catch AI agent failures that{' '}
+            <span className="relative inline-block text-lm-accent">
+              look like success
+              <svg aria-hidden viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1 sm:-bottom-2 w-full h-[10px]">
+                <motion.path d="M2 8 C 70 2, 150 2, 298 7" fill="none" stroke="#5b4bf5" strokeWidth="3" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1, ease, delay: 0.6 }} />
+              </svg>
+            </span>
+            .
+          </h1>
+          <p className="mt-6 mx-auto max-w-[640px] text-[17px] sm:text-[19px] text-lm-ink2 leading-relaxed">
+            Detect duplicate actions, conflicting updates, and false success claims across your business systems. Start in watch-only mode in minutes.
+          </p>
+          <motion.div {...intro(0.15)} id="hero-cta" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Primary>{CALL_LABEL}</Primary>
             <CopyCommand command={TRY_COMMAND} />
           </motion.div>
-          <motion.p {...intro(0.2)} className="mt-3 text-sm text-lm-ink3">
-            14 days free, no card · Self-hosting is free
+          <motion.p {...intro(0.25)} className="mt-4 text-[13.5px] text-lm-ink2">
+            Starts watch-only (never blocks day 1) · Works with LangGraph, Temporal, OpenAI Agents &amp; MCP
           </motion.p>
-
-          <motion.ol {...intro(0.28)} className="hidden lg:block mt-10 space-y-1">
-            {STEPS.map((s, i) => (
-              <li key={s.label}>
-                <button
-                  type="button"
-                  onClick={() => seek.current?.(i)}
-                  className={`w-full text-left rounded-xl px-3 py-2 transition-colors ${i === step ? 'bg-white shadow-sm ring-1 ring-lm-line' : 'hover:bg-white/60'}`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className={`w-5 h-5 shrink-0 rounded-full text-[11px] font-semibold flex items-center justify-center ${i === step ? 'bg-lm-accent text-white' : 'bg-lm-wash text-lm-ink3'}`}>{i + 1}</span>
-                    <span className={`text-[15px] font-semibold ${i === step ? 'text-lm-ink' : 'text-lm-ink3'}`}>{s.label}</span>
-                  </div>
-                  {i === step && <p className="mt-0.5 pl-[30px] text-sm text-lm-ink2">{s.text}</p>}
-                </button>
-              </li>
-            ))}
-          </motion.ol>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="min-w-0">
-          <Art scene="dawn" className="p-3 sm:p-6 lg:p-8">
-            <AgentTimeline onStep={setStep} seekRef={seek} />
-          </Art>
-        </motion.div>
+        <div className="relative mx-auto max-w-[760px] px-4 sm:px-10 mt-6 sm:mt-2 pb-6">
+          <Note className="hidden md:block absolute left-[-40px] lg:left-[-150px] top-[26%]" delay={1.4}>
+            the little indigo block?<br />that’s the whole product
+          </Note>
+          <HeroArt />
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------- get started: try, then init ---------- */
+/* ---------- the high-stakes stack ---------- */
 
-function GetStarted() {
-  const steps = [
-    ['See it work', 'Sample agents make real mistakes in a sample workspace of your own, and you watch Lumni catch them.', 'npx lumniverse try'],
-    ['Connect your agent', 'In its folder. Lumni starts by only watching: you see what it would stop, and nothing is blocked.', 'npx lumniverse init'],
-    ['Protect', 'When the record shows it only stops real problems, turn it on per action. Approvals land in the console.', null],
+const STACK = ['Stripe Refunds', 'Shopify Orders', 'NetSuite / QuickBooks', 'Zendesk / Gorgias', 'Salesforce / HubSpot'];
+
+function Stack() {
+  return (
+    <Section inner="py-7 sm:py-8">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10">
+        <div className="shrink-0 font-mono text-[12px] text-lm-ink3 uppercase tracking-[0.08em]">Built for the systems<br className="hidden lg:block" /> you can’t afford to break</div>
+        <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[16px] sm:text-[17px] font-medium tracking-[-0.01em]">
+          {STACK.map((s, i) => (
+            <motion.li
+              key={s}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, ease, delay: 0.1 + i * 0.08 }}
+              className="flex items-center gap-3"
+            >
+              {i > 0 && <span aria-hidden className="text-lm-line2">·</span>}
+              {s}
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- how it works: the scripted day, then try → init → protect ---------- */
+
+function HowItWorks() {
+  const [step, setStep] = useState(0);
+  const seek = useRef(null);
+  const start = [
+    ['See it work', 'Sample agents make real mistakes in a sample workspace, and you watch Lumni catch them.', TRY_COMMAND],
+    ['Connect your agent', 'In its folder. Lumni only watches: you see what it would stop, and nothing is blocked.', 'npx lumniverse init'],
+    ['Protect', 'When the record shows it only stops real problems, turn it on per action.', null],
   ];
   return (
-    <Section className="pt-0 sm:pt-0">
-      <div className="grid md:grid-cols-3 gap-4">
-        {steps.map(([t, d, cmd], i) => (
-          <motion.div key={t} {...rise(i)} className="rounded-3xl bg-white ring-1 ring-lm-line p-6 flex flex-col">
-            <div className="font-mono text-sm text-lm-ink3">0{i + 1}</div>
-            <div className="mt-3 text-xl font-semibold tracking-tight">{t}</div>
-            <p className="mt-2 text-[15px] text-lm-ink2 leading-relaxed flex-1">{d}</p>
-            {cmd ? (
-              <div className="mt-5"><CopyCommand command={cmd} /></div>
-            ) : (
-              <div className="mt-5 text-sm font-medium text-lm-accent">Settings → Protect</div>
-            )}
+    <Section id="how">
+      <div className="grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-14 items-start">
+        <motion.div {...rise()}>
+          <Eyebrow className="mb-5">How it works</Eyebrow>
+          <Title>From agent call<br className="hidden sm:block" /> to proven result.</Title>
+          <ol className="mt-10 hidden lg:block">
+            {STEPS.map((s, i) => (
+              <li key={s.label} className="border-t border-dashed border-lm-line2 last:border-b">
+                <button type="button" onClick={() => seek.current?.(i)} className="w-full text-left py-3.5 group">
+                  <div className="flex items-baseline gap-4">
+                    <span className={`font-mono text-[12px] transition-colors ${i === step ? 'text-lm-accent' : 'text-lm-ink3'}`}>0{i + 1}</span>
+                    <span className={`text-[16px] transition-colors ${i === step ? 'text-lm-ink font-medium' : 'text-lm-ink3 group-hover:text-lm-ink2'}`}>{s.label}</span>
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {i === step && (
+                      <motion.p
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.35, ease }}
+                        className="pl-[34px] text-[14px] text-lm-ink2 overflow-hidden"
+                      >
+                        <span className="block pt-1.5">{s.text}</span>
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                  {i === step && (
+                    <motion.span layoutId="how-bar" className="block mt-3 ml-[34px] h-px bg-lm-accent" style={{ width: 48 }} />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </motion.div>
+        <motion.div {...rise(1, 26)} className="min-w-0">
+          <div className="relative rounded-2xl border border-lm-line bg-[#fafafc] p-2 sm:p-4">
+            <div aria-hidden className="absolute inset-0 rounded-2xl opacity-60" style={{ backgroundImage: 'radial-gradient(#e2e2ea 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+            <div className="relative"><AgentTimeline onStep={setStep} seekRef={seek} /></div>
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="mt-16 sm:mt-20 grid md:grid-cols-3 border-y border-dashed border-lm-line2 md:divide-x divide-dashed divide-lm-line2 -mx-5 sm:-mx-10 lg:-mx-14">
+        {start.map(([t, d, cmd], i) => (
+          <motion.div key={t} {...rise(i)} className={`px-5 sm:px-8 py-8 flex flex-col ${i > 0 ? 'border-t md:border-t-0 border-dashed border-lm-line2' : ''}`}>
+            <div className="font-mono text-[12px] text-lm-ink3">0{i + 1}</div>
+            <div className="mt-3 text-[20px] font-medium tracking-[-0.02em]">{t}</div>
+            <p className="mt-2 text-[14.5px] text-lm-ink2 leading-relaxed flex-1">{d}</p>
+            <div className="mt-5">
+              {cmd ? <CopyCommand command={cmd} /> : <span className="inline-flex items-center gap-2 font-mono text-[13px] text-lm-accent">Settings → Protect</span>}
+            </div>
           </motion.div>
         ))}
       </div>
@@ -229,70 +259,230 @@ function GetStarted() {
   );
 }
 
-/* ---------- features: real screens on soft scenes ---------- */
+/* ---------- what you get ---------- */
 
-const features = [
-  {
-    kicker: 'Stops the repeats',
-    title: 'Two agents, one refund. Paid once.',
-    text: 'When a retry or a second agent tries the same thing, Lumni lets the first through and stops the copy, and shows what each repeat would have cost.',
-    points: ['Same payment, same email, same ticket: once', 'Money kept from going out twice, counted for you'],
-    shot: '/lumni/today.webp', scene: 'golden', alt: 'Today: repeats stopped and money kept',
-  },
-  {
-    kicker: 'See every action',
-    title: 'Every action, and the check it went through.',
-    text: 'One picture of your whole fleet: what went straight through, what looked again, what waited its turn, and what Lumni stopped.',
-    points: ['Live, as your agents act', 'Click any line to see the action behind it'],
-    shot: '/lumni/flow.webp', scene: 'mist', alt: 'Flow: every action and its check',
-  },
-  {
-    kicker: 'Takes turns',
-    title: 'People go first. Agents wait their turn.',
-    text: 'When an agent and a person, or five agents, reach for the same record, Lumni makes them take turns, and makes an agent re-read anything that changed under it.',
-    points: ['No more agents overwriting your fixes', 'Stale reads caught before they’re written'],
-    shot: '/lumni/tower.webp', scene: 'meadow', alt: 'Who is working on what',
-  },
-  {
-    kicker: 'Asks you',
-    title: 'The few decisions that need a person.',
-    text: 'Risky actions, like a refund over your limit, wait for a yes. Approve or reject in one click, with everything you need to decide.',
-    points: ['Rules you set: amounts, apps, customers', 'Slack and email when something needs you'],
-    shot: '/lumni/needs-you.webp', scene: 'valley', alt: 'Needs you: approvals',
-  },
-  {
-    kicker: 'Proves it',
-    title: 'Proof, not promises.',
-    text: 'Lumni reads the result back from the app itself, not the agent’s word. When something only half happened, it becomes an incident with what to do next.',
-    points: ['“Done” means the app really shows it', 'Half-finished work flagged, with a fix'],
-    shot: '/lumni/incident.webp', scene: 'dawn', alt: 'An incident: what only half happened',
-  },
-];
-
-function Features() {
+function WhatYouGet() {
   return (
     <Section id="product">
-      <Heading center kicker="The product" title="Built for teams that let agents act." />
-      <div className="space-y-24 sm:space-y-32">
-        {features.map((f, i) => (
-          <div key={f.title} className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-16 items-center">
-            <motion.div {...rise()} className={i % 2 ? 'lg:order-2' : ''}>
-              <div className="text-sm font-semibold text-lm-accent mb-3">{f.kicker}</div>
-              <h3 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.08]">{f.title}</h3>
-              <p className="mt-4 text-[17px] text-lm-ink2 leading-relaxed">{f.text}</p>
-              <ul className="mt-6 space-y-2.5">
-                {f.points.map((p) => (
-                  <li key={p} className="flex items-start gap-2.5 text-[15px]">
-                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-lm-accent" /> {p}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-            <motion.div {...rise(1)} className={i % 2 ? 'lg:order-1' : ''}>
-              <Shot src={f.shot} alt={`Lumni console: ${f.alt}`} scene={f.scene} />
-            </motion.div>
+      <Heading
+        kicker="What you get"
+        title="The dangerous parts of agent actions, handled."
+        lead="Retries, stale reads, people and agents on the same record, tools that say OK when nothing happened. Plain rules catch each one before it costs you."
+        className="mb-12 sm:mb-14"
+      />
+      <Bento />
+    </Section>
+  );
+}
+
+/* ---------- it's one check: code tabs and the skill ---------- */
+
+const CODE = {
+  TypeScript: [
+    ['k', 'const'], [' d = '], ['k', 'await'], [' lumni.'], ['f', 'checkAction'], ['({\n'],
+    ['  actor_id: '], ['s', "'support-agent'"], [', work_id: ticket.id,\n'],
+    ['  operation: '], ['s', "'stripe.refund'"], [',\n'],
+    ['  effect_key: '], ['s', '`refund:${order.id}`'], [',\n'],
+    ['});\n'],
+    ['k', 'if'], [' ('], ['f', 'shouldExecute'], ['(d)) {\n'],
+    ['  '], ['k', 'await'], [' stripe.refunds.create({ charge });\n'],
+    ['}'],
+  ],
+  Python: [
+    ['d = lumni.'], ['f', 'check_action'], ['({\n'],
+    ['    '], ['s', '"actor_id"'], [': '], ['s', '"support-agent"'], [', '], ['s', '"work_id"'], [': ticket_id,\n'],
+    ['    '], ['s', '"operation"'], [': '], ['s', '"stripe.refund"'], [',\n'],
+    ['    '], ['s', '"effect_key"'], [': '], ['s', 'f"refund:{order_id}"'], [',\n'],
+    ['})\n'],
+    ['k', 'if'], [' '], ['f', 'should_execute'], ['(d):\n'],
+    ['    stripe.Refund.create(charge=charge_id)'],
+  ],
+  Go: [
+    ['key := '], ['s', '"refund:"'], [' + orderID\n'],
+    ['d, err := client.'], ['f', 'CheckAction'], ['(ctx, protocol.ActionCheckInput{\n'],
+    ['    ActorID: '], ['s', '"support-agent"'], [', WorkID: ticketID,\n'],
+    ['    Operation: '], ['s', '"stripe.refund"'], [', EffectKey: &key,\n'],
+    ['})\n'],
+    ['k', 'if'], [' err == nil && lumni.'], ['f', 'RequireExecution'], ['(d) == nil {\n'],
+    ['    refund(orderID)\n'],
+    ['}'],
+  ],
+};
+const TONE = { k: 'text-[#5b4bf5]', f: 'text-[#0b7a6a]', s: 'text-[#b4530c]' };
+const FILES = { TypeScript: 'refund.ts', Python: 'refund.py', Go: 'refund.go' };
+const TABS = [...Object.keys(CODE), 'Coding agent'];
+
+function CodeBlock({ lang }) {
+  const lines = [];
+  let cur = [];
+  CODE[lang].forEach(([a, b], i) => {
+    const [tone, text] = b === undefined ? [null, a] : [a, b];
+    text.split('\n').forEach((part, j, all) => {
+      if (part) cur.push(<span key={`${i}-${j}`} className={tone ? TONE[tone] : ''}>{part}</span>);
+      if (j < all.length - 1) { lines.push(cur); cur = []; }
+    });
+  });
+  if (cur.length) lines.push(cur);
+  const hot = lines.findIndex((l) => l.some((s) => String(s.props.children).includes('refund:')));
+  return (
+    <pre tabIndex={0} className="relative font-mono text-[12.5px] sm:text-[13px] leading-[1.9] overflow-x-auto py-4">
+      {lines.map((l, n) => (
+        <div key={n} className="relative flex">
+          {n === hot && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-y-0 left-0 right-0 bg-lm-soft border-l-2 border-lm-accent"
+              initial={{ opacity: 0, scaleX: 0.6 }}
+              animate={{ opacity: 1, scaleX: 1 }}
+              transition={{ duration: 0.5, ease, delay: 0.25 }}
+              style={{ originX: 0 }}
+            />
+          )}
+          <span className="relative w-10 shrink-0 select-none pr-4 text-right text-lm-ink3/60">{n + 1}</span>
+          <span className="relative pr-6 whitespace-pre text-lm-ink">{l}</span>
+        </div>
+      ))}
+    </pre>
+  );
+}
+
+function Code() {
+  const [tab, setTab] = useState('TypeScript');
+  return (
+    <Section id="skill">
+      <Heading center kicker="One call, before the action" title="It’s just your code." lead="One check in front of the refund, the email or the CRM write. Plain, deterministic rules answer it. No model decides, so it adds no LLM latency." className="mb-10" />
+      <motion.div {...rise(1)} className="flex justify-center mb-6">
+        <LayoutGroup>
+          <div role="tablist" className="inline-flex max-w-full overflow-x-auto rounded-xl border border-lm-line bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
+            {TABS.map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[13px] sm:text-[13.5px] transition-colors ${t === tab ? 'text-lm-ink font-medium' : 'text-lm-ink3 hover:text-lm-ink2'}`}>
+                {t === tab && <motion.span layoutId="code-tab" className="absolute inset-0 rounded-lg bg-lm-wash" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                <span className="relative">{t}</span>
+              </button>
+            ))}
           </div>
+        </LayoutGroup>
+      </motion.div>
+
+      <motion.div {...rise(2, 24)}>
+        <AnimatePresence mode="wait">
+          <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease }}>
+            {tab === 'Coding agent' ? (
+              <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-6 items-center rounded-2xl border border-lm-line bg-[#fafafc] p-5 sm:p-8">
+                <div>
+                  <div className="text-[20px] font-medium tracking-[-0.02em]">Let your coding agent add it.</div>
+                  <p className="mt-2 text-[15px] text-lm-ink2 leading-relaxed">One command teaches Claude Code, Cursor, Codex or Copilot how to put Lumni in front of your agent’s actions. Then ask: “Add Lumni to the refund step.”</p>
+                  <div className="mt-5"><CopyCommand command="npx skills add lumnihq/lumni" /></div>
+                </div>
+                <SkillInstall />
+              </div>
+            ) : (
+              <div className="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] rounded-2xl border border-lm-line bg-white overflow-hidden shadow-[0_30px_60px_-40px_rgba(40,30,120,.4)]">
+                <div className="min-w-0 border-b lg:border-b-0 lg:border-r border-lm-line">
+                  <div className="flex items-center justify-between h-10 px-4 border-b border-lm-line">
+                    <span className="font-mono text-[12px] text-lm-ink2">{FILES[tab]}</span>
+                    <CopyHint />
+                  </div>
+                  <CodeBlock lang={tab} />
+                </div>
+                <div className="min-w-0 bg-[#fafafc]">
+                  <div className="flex items-center justify-between h-10 px-4 border-b border-lm-line">
+                    <span className="font-mono text-[12px] text-lm-ink2">second call · same effect_key</span>
+                    <span className="rounded bg-lm-soft px-1.5 py-0.5 font-mono text-[11px] text-lm-accent">stopped</span>
+                  </div>
+                  <pre className="font-mono text-[12.5px] leading-[1.9] px-5 py-4 text-lm-ink2 overflow-x-auto">
+{`{
+  "decision": `}<span className="text-lm-accent">"stop"</span>{`,
+  "reason": "same effect already ran",
+  "effect_key": "refund:4821",
+  "first_seen": "2:14:09 PM",
+  "decided_by": "rule, no model"
+}`}
+                  </pre>
+                  <div className="px-5 pb-5 font-mono text-[11.5px] text-lm-ink3">Watch-only workspaces record this and let it run.</div>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+
+      <div className="mt-10 grid sm:grid-cols-3 gap-6 text-[14.5px]">
+        {[
+          ['No AI decides', 'The same effect twice, data that changed, someone on the record, or a rule you set.'],
+          ['TypeScript, Python, Go', 'Adapters for LangGraph, OpenAI Agents, Temporal and MCP.'],
+          ['Open SDKs', 'The SDKs, the CLI and the skill are Apache-2.0.'],
+        ].map(([t, d], i) => (
+          <motion.div key={t} {...rise(i)} className="border-t border-dashed border-lm-line2 pt-4">
+            <div className="font-medium">{t}</div>
+            <p className="mt-1 text-lm-ink2 leading-relaxed">{d}</p>
+          </motion.div>
         ))}
+      </div>
+    </Section>
+  );
+}
+
+function CopyHint() {
+  return <a href={`${GITHUB_URL}/blob/main/docs/sdk.md`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11.5px] text-lm-ink3 hover:text-lm-ink">SDK docs <ArrowUpRight className="w-3 h-3" /></a>;
+}
+
+/* ---------- decisions, scrolling by ---------- */
+
+const DECISIONS = [
+  ['S', '#635bff', 'Stripe refund $840 · Order #4821', 'Retry after timeout', 'Repeat stopped · $840 kept'],
+  ['NS', '#125580', 'NetSuite AP invoice #9021', 'Agent said done', 'Half-finished · flagged'],
+  ['G', '#0f1a2b', 'Gorgias ticket #1183', 'Human rep editing', 'Agent waited its turn'],
+  ['Sh', '#5e8e3e', 'Shopify order #10342 · cancel', 'Order changed after read', 'Re-read before write'],
+  ['HS', '#ff7a59', 'HubSpot deal #7731 · stage', 'Rep edited 40s earlier', 'Overwrite blocked'],
+  ['QB', '#2ca01c', 'QuickBooks bill #3317', 'Second payment run', 'Paid once'],
+  ['S', '#635bff', 'Stripe refund $1,200 · Order #5530', 'Over the $500 rule', 'Approved in Slack'],
+  ['SF', '#0b9be3', 'Salesforce opp · Q4 renewal', 'Two agents, one record', 'One at a time'],
+  ['Z', '#17494d', 'Zendesk ticket #7781', 'Second agent replying', 'Joined the first reply'],
+  ['Sh', '#5e8e3e', 'Shopify refund $64 · Order #4790', 'Read back from Shopify', 'Proven'],
+];
+
+function DecisionCard({ d: [l, bg, what, why, verdict] }) {
+  return (
+    <div className="w-[300px] shrink-0 rounded-xl border border-lm-line bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
+      <div className="flex items-center gap-2.5">
+        <span className="w-6 h-6 shrink-0 rounded-md text-white text-[10px] font-bold flex items-center justify-center" style={{ background: bg }}>{l}</span>
+        <span className="text-[13.5px] font-medium truncate">{what}</span>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2 text-[12.5px]">
+        <span className="text-lm-ink2 truncate">{why}</span>
+        <span className="shrink-0 inline-flex items-center gap-1 font-medium text-lm-accent"><Check className="w-3.5 h-3.5" />{verdict}</span>
+      </div>
+    </div>
+  );
+}
+
+function Row({ items, reverse }) {
+  return (
+    <div className="group flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+      <div
+        className="flex gap-3 pr-3 animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+        style={{ '--marquee-dur': '70s', animationDirection: reverse ? 'reverse' : 'normal' }}
+      >
+        {[...items, ...items].map((d, i) => <DecisionCard key={i} d={d} />)}
+      </div>
+    </div>
+  );
+}
+
+function Decisions() {
+  return (
+    <Section inner="py-20 sm:py-24">
+      <div className="grid lg:grid-cols-[auto_1fr] gap-6 lg:gap-12 items-end mb-12">
+        <motion.blockquote {...rise()} className="relative max-w-2xl text-[26px] sm:text-[34px] font-medium tracking-[-0.035em] leading-[1.15]">
+          <span aria-hidden className="absolute -left-1 -top-8 sm:-left-10 sm:-top-3 font-serif text-[56px] leading-none text-lm-line2">“</span>
+          Each line is a decision from a plain rule, made before the action reached a real system.
+        </motion.blockquote>
+        <motion.div {...rise(1)} className="lg:text-right font-mono text-[12px] text-lm-ink3">Sample decisions · hover to pause</motion.div>
+      </div>
+      <div className="space-y-3 -mx-5 sm:-mx-10 lg:-mx-14">
+        <Row items={DECISIONS.slice(0, 5)} />
+        <Row items={DECISIONS.slice(5)} reverse />
       </div>
     </Section>
   );
@@ -300,232 +490,11 @@ function Features() {
 
 /* ---------- the twelve problems ---------- */
 
-function Problems() {
+function Catches() {
   return (
-    <Section id="catches" className="bg-[#f4f2ee]">
-      <Heading center kicker="What Lumni catches" title="Twelve ways agents go wrong. One place that handles them." />
+    <Section id="catches">
+      <Heading kicker="What Lumni catches" title="Twelve ways agents go wrong. One place that handles them." className="mb-12" />
       <Catalog />
-    </Section>
-  );
-}
-
-/* ---------- skill ---------- */
-
-function Skill() {
-  const steps = [
-    ['Install the skill', <SkillCommand key="c" />],
-    ['Ask your coding agent', '“Add Lumni to the refund step.” Claude Code, Cursor, Codex, Copilot and more.'],
-    ['It wires it in', 'It wraps the call, names the effect so it happens once, and handles every decision.'],
-    ['Run it', 'Your agent’s actions show up in Flow. Turn on Protect when you trust it.'],
-  ];
-  return (
-    <Section id="skill">
-      <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        <div>
-          <Heading kicker="Meet the Lumni skill" title="Let your coding agent add it." lead="One command teaches the coding agent you already use how to put Lumni in front of your agent's actions." />
-          <ol className="-mt-4 space-y-5">
-            {steps.map(([t, d], i) => (
-              <motion.li key={t} {...rise(i)} className="flex gap-4">
-                <span className="w-8 h-8 shrink-0 rounded-full bg-lm-soft text-lm-accent font-semibold text-sm flex items-center justify-center">{i + 1}</span>
-                <div className="min-w-0">
-                  <div className="font-semibold text-[17px]">{t}</div>
-                  <div className="mt-1.5 text-lm-ink2 text-[15px] leading-relaxed">{d}</div>
-                </div>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
-        <motion.div {...rise(1)}>
-          <Art scene="meadow" className="p-4 sm:p-8">
-            <SkillInstall />
-          </Art>
-        </motion.div>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- open source ---------- */
-
-const CODE = {
-  TypeScript: (
-    <>
-<span className="text-[#b9b2ff]">const</span> d = <span className="text-[#b9b2ff]">await</span> lumni.<span className="text-lm-pop">checkAction</span>({'{'}{'\n'}
-{'  '}actor_id: <span className="text-[#9be7b0]">'support-agent'</span>, work_id: ticket.id,{'\n'}
-{'  '}operation: <span className="text-[#9be7b0]">'stripe.refund'</span>,{'\n'}
-{'  '}effect_key: <span className="text-[#9be7b0]">{'`refund:${order.id}`'}</span>,{'\n'}
-{'}'});{'\n'}
-<span className="text-[#b9b2ff]">if</span> (<span className="text-lm-pop">shouldExecute</span>(d)) {'{'}{'\n'}
-{'  '}<span className="text-[#b9b2ff]">await</span> stripe.refunds.create({'{'} charge {'}'});{'\n'}
-{'}'}
-    </>
-  ),
-  Python: (
-    <>
-d = lumni.<span className="text-lm-pop">check_action</span>({'{'}{'\n'}
-{'    '}<span className="text-[#9be7b0]">"actor_id"</span>: <span className="text-[#9be7b0]">"support-agent"</span>, <span className="text-[#9be7b0]">"work_id"</span>: ticket_id,{'\n'}
-{'    '}<span className="text-[#9be7b0]">"operation"</span>: <span className="text-[#9be7b0]">"stripe.refund"</span>,{'\n'}
-{'    '}<span className="text-[#9be7b0]">"effect_key"</span>: <span className="text-[#9be7b0]">{'f"refund:{order_id}"'}</span>,{'\n'}
-{'}'}){'\n'}
-<span className="text-[#b9b2ff]">if</span> <span className="text-lm-pop">should_execute</span>(d):{'\n'}
-{'    '}stripe.Refund.create(charge=charge_id)
-    </>
-  ),
-  Go: (
-    <>
-key := <span className="text-[#9be7b0]">"refund:"</span> + orderID{'\n'}
-d, err := client.<span className="text-lm-pop">CheckAction</span>(ctx, protocol.ActionCheckInput{'{'}{'\n'}
-{'    '}ActorID: <span className="text-[#9be7b0]">"support-agent"</span>, WorkID: ticketID,{'\n'}
-{'    '}Operation: <span className="text-[#9be7b0]">"stripe.refund"</span>, EffectKey: &amp;key,{'\n'}
-{'}'}){'\n'}
-<span className="text-[#b9b2ff]">if</span> err == nil &amp;&amp; lumni.<span className="text-lm-pop">RequireExecution</span>(d) == nil {'{'}{'\n'}
-{'    '}refund(orderID){'\n'}
-{'}'}
-    </>
-  ),
-};
-
-function OpenSource() {
-  const [lang, setLang] = useState('TypeScript');
-  const term = (
-    <>
-<span className="text-white/40">$</span> git clone https://github.com/lumnihq/lumni{'\n'}
-<span className="text-white/40">$</span> cd lumni/deploy &amp;&amp; cp .env.example .env{'\n'}
-<span className="text-white/35"># fill in the four secrets in .env</span>{'\n'}
-<span className="text-white/40">$</span> docker compose up -d{'\n'}
-<span className="text-[#9be7b0]">✔</span> postgres   <span className="text-white/40">healthy</span>{'\n'}
-<span className="text-[#9be7b0]">✔</span> lumnid     <span className="text-white/40">started</span>{'\n'}
-<span className="text-[#9be7b0]">✔</span> console    <span className="text-white/40">http://localhost:5200</span>
-    </>
-  );
-  return (
-    <Section id="open-source" className="bg-lm-ink text-white">
-      <motion.div {...rise()} className="max-w-2xl mb-12 sm:mb-14">
-        <div className="text-sm font-semibold text-lm-pop mb-3">Open source</div>
-        <h2 className="text-[34px] sm:text-[46px] font-semibold tracking-[-0.035em] leading-[1.06]">Yours to read, run and change.</h2>
-        <p className="mt-4 text-lg text-white/60 leading-relaxed">Run Lumni on your own servers with Docker Compose, or use the cloud. The SDKs, the CLI and the skill are Apache-2.0.</p>
-      </motion.div>
-      <div className="grid lg:grid-cols-2 gap-4">
-        <motion.div {...rise(0)} className="rounded-3xl bg-white/[0.04] ring-1 ring-white/10 p-6 sm:p-7 flex flex-col">
-          <div className="text-lg font-semibold">Self-host with Docker Compose</div>
-          <p className="mt-1.5 text-[15px] text-white/55">Postgres, the API and the console, on your infrastructure. Your data never leaves.</p>
-          <pre className="mt-5 flex-1 rounded-2xl bg-black/40 ring-1 ring-white/10 p-5 font-mono text-[12.5px] sm:text-[13px] leading-7 overflow-x-auto">{term}</pre>
-          <a href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-lm-pop hover:underline">Self-hosting guide <ArrowRight className="w-3.5 h-3.5" /></a>
-        </motion.div>
-        <motion.div {...rise(1)} className="rounded-3xl bg-white/[0.04] ring-1 ring-white/10 p-6 sm:p-7 flex flex-col">
-          <div className="text-lg font-semibold">One check before the actions that matter</div>
-          <p className="mt-1.5 text-[15px] text-white/55">TypeScript, Python and Go, with adapters for LangGraph, OpenAI Agents, Temporal and MCP.</p>
-          <div className="mt-5 inline-flex self-start rounded-full bg-white/5 p-1 ring-1 ring-white/10">
-            {Object.keys(CODE).map((l) => (
-              <button key={l} type="button" onClick={() => setLang(l)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${l === lang ? 'bg-white text-lm-ink' : 'text-white/60 hover:text-white'}`}>{l}</button>
-            ))}
-          </div>
-          <pre className="mt-3 flex-1 rounded-2xl bg-black/40 ring-1 ring-white/10 p-5 font-mono text-[12.5px] sm:text-[13px] leading-7 overflow-x-auto text-[#e7e7ee]">{CODE[lang]}</pre>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-lm-pop hover:underline">Read the code on GitHub <ArrowRight className="w-3.5 h-3.5" /></a>
-        </motion.div>
-      </div>
-      <div className="mt-10 grid sm:grid-cols-3 gap-6 border-t border-white/10 pt-8">
-        {[
-          ['FSL, then Apache-2.0', 'Use, change and self-host it. Every release becomes Apache-2.0 two years after it ships.'],
-          ['Open SDKs', 'The SDKs, the CLI, the skill and the examples are Apache-2.0 today.'],
-          ['No AI decides', 'Whether an action runs is decided by plain rules you can read, not a model.'],
-        ].map(([t, d]) => (
-          <div key={t}>
-            <div className="font-semibold">{t}</div>
-            <p className="mt-1.5 text-sm text-white/55 leading-relaxed">{d}</p>
-          </div>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- pricing ---------- */
-
-const plans = [
-  {
-    name: 'Free',
-    tagline: 'See what your agents would get wrong.',
-    price: '$0', per: '/mo',
-    usage: '500 checks a day, forever',
-    cta: 'Get started free', href: SIGNUP_URL,
-    lead: 'Includes',
-    features: ['Every action checked and recorded', 'Today, Flow and the whole console', 'SDKs, MCP gateway and the Lumni skill', 'Invite your team'],
-    limits: ['Watch only: shows what it would stop, never blocks', '500 checks a day'],
-  },
-  {
-    name: 'Team',
-    tagline: 'Let Lumni step in.',
-    price: '$99', per: '/mo', badge: 'Launch price, locked in',
-    usage: '50,000 checks/mo included · + $3 per 1,000 after',
-    cta: 'Start 14-day free trial', href: SIGNUP_URL, featured: true,
-    lead: 'Everything in Free, plus',
-    features: ['Protect: stops repeats, stale writes and collisions', 'Approvals for risky actions', 'Proof: results read back from the app', 'Slack and email alerts, daily spend limits'],
-    limits: ['Unlimited people and agents', 'Cancel anytime'],
-  },
-  {
-    name: 'Enterprise',
-    tagline: 'Your servers, your terms.',
-    price: 'Custom', per: '',
-    usage: 'Volume pricing for large fleets',
-    cta: 'Talk to us', href: 'mailto:privacy@lumniverse.com?subject=Lumni%20Enterprise',
-    lead: 'Everything in Team, plus',
-    features: ['Self-host on your infrastructure', 'Custom limits and terms', 'Priority support and onboarding', 'Help with your security review'],
-    limits: ['Your data never leaves (self-hosted)', 'Higher limits to fit your fleet'],
-  },
-];
-
-function Pricing() {
-  return (
-    <Section id="pricing">
-      <Heading center kicker="Pricing" title="Get started for free." lead="No credit card required. Upgrade when you want Lumni to step in." />
-      <div className="grid md:grid-cols-3 gap-4 items-stretch">
-        {plans.map((p, i) => (
-          <motion.div
-            key={p.name}
-            {...rise(i)}
-            className={`relative flex flex-col rounded-3xl p-7 bg-white ${p.featured ? 'ring-2 ring-lm-accent shadow-[0_30px_70px_-35px_rgba(91,75,245,.55)]' : 'ring-1 ring-lm-line'}`}
-          >
-            {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-lm-accent px-3 py-1 text-xs font-semibold text-white">Most teams</span>}
-            <h3 className="text-lg font-semibold">{p.name}</h3>
-            <p className="mt-1 text-[15px] text-lm-ink2">{p.tagline}</p>
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="text-[44px] font-semibold tracking-[-0.03em] leading-none">{p.price}</span>
-              {p.per && <span className="text-lm-ink2">{p.per}</span>}
-              {p.badge && <span className="ml-1 self-center rounded-full bg-lm-pop/70 px-2.5 py-0.5 text-[11.5px] font-semibold text-lm-ink">{p.badge}</span>}
-            </div>
-            <p className="mt-2 font-mono text-[12.5px] text-lm-ink2 min-h-[38px]">{p.usage}</p>
-            <a
-              href={p.href}
-              className={`mt-5 rounded-full px-4 py-3 text-center text-[15px] font-medium transition-colors ${p.featured ? 'bg-lm-accent text-white hover:bg-[#4c3de0]' : 'bg-lm-ink text-white hover:bg-black'}`}
-            >
-              {p.cta}
-            </a>
-            <div className="mt-7 border-t border-lm-line pt-6 flex-1">
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-lm-ink3">{p.lead}</div>
-              <ul className="mt-3 space-y-2.5">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-snug">
-                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-lm-accent" /> {f}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.08em] text-lm-ink3">Limits</div>
-              <ul className="mt-3 space-y-2.5">
-                {p.limits.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-lm-ink2">
-                    <span className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-lm-line2" /> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-      <div className="mt-10 max-w-3xl mx-auto text-center space-y-2 text-sm text-lm-ink2">
-        <p><b className="text-lm-ink">One check</b> is one action an agent asks Lumni about before doing it: a refund, an email, a CRM write. Reads, dashboards and people using the console are free.</p>
-        <p>Every account starts with 14 days of Team. Teams that subscribe now keep the launch price for as long as they stay. Running it yourself? <a href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer" className="text-lm-accent underline underline-offset-2">Self-hosting is free</a>. Need a custom deployment? <a href="mailto:privacy@lumniverse.com?subject=Lumni%20Enterprise" className="text-lm-accent underline underline-offset-2">Get in touch</a>.</p>
-      </div>
     </Section>
   );
 }
@@ -534,32 +503,48 @@ function Pricing() {
 
 const faqs = [
   ['Will Lumni break my agents on day one?', 'No. New workspaces only watch: Lumni records what it would have stopped and lets everything through until you turn protection on, per action.'],
-  ['What’s the difference between try and init?', <><code className="font-mono text-lm-ink">try</code> runs sample agents in a sample workspace so you can see Lumni catch real mistakes. <code className="font-mono text-lm-ink">init</code> connects your own agent to your real workspace.</>],
-  ['What counts as a check?', 'One call from an agent asking about an action it’s about to take. Reads, dashboards and people using the console are free.'],
-  ['Does an AI decide what gets stopped?', 'No. Whether an action runs is decided by plain, deterministic rules: the same effect twice, data that changed, someone else on the record, or a rule you set.'],
-  ['Is my data safe?', <>Each workspace is isolated, keys are hashed, and we never sell your data or train on it. Read the <a className="text-lm-accent underline underline-offset-2" href={PRIVACY_URL}>privacy policy</a>.</>],
+  ['What do we do for Enterprise teams?', 'In 48 hours we wire Lumni into your LangGraph, Temporal or MCP stack in watch-only and send you the Shadow-Mode Risk Report. We build read-back verifiers for the systems you use (Stripe, Shopify, your ERP or CRM) and work with you in a dedicated Slack channel. If we don’t catch a real bug in week 1, you pay $0.'],
+  ['Does an AI decide what gets stopped?', 'No. Whether an action runs is decided by plain, deterministic rules: the same effect twice, data that changed, someone else on the record, or a rule you set. There is no model in the path, so there is no LLM latency.'],
+  ['What counts as an event?', 'One call from an agent asking about an action it’s about to take. Reads, dashboards and people using the console are free.'],
+  ['What’s the difference between try and init?', <><code className="font-mono text-lm-ink">try</code> runs sample agents in a sample workspace so you can see Lumni catch real mistakes. <code className="font-mono text-lm-ink">init</code> connects your own agent to your real workspace, in watch-only.</>],
+  ['Is my data safe? Can we self-host?', <>Each workspace is isolated, keys are hashed, and we never sell your data or train on it. Read the <a className="text-lm-accent underline underline-offset-2" href={PRIVACY_URL}>privacy policy</a>. The source is on <a className="text-lm-accent underline underline-offset-2" href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">GitHub</a> if you run it yourself.</>],
   ['How do I disconnect a machine?', 'Settings → Machines and keys. Each connected machine has a Disconnect button; it’s refused from its next call.'],
 ];
 
 function Faq() {
+  const [open, setOpen] = useState(0);
   return (
-    <Section className="bg-[#f4f2ee]">
+    <Section id="faq">
       <div className="grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-16">
         <motion.div {...rise()}>
-          <h2 className="text-[34px] sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.06]">Questions</h2>
-          <p className="mt-4 text-lm-ink2">Something else? <a className="text-lm-accent underline underline-offset-2" href="mailto:privacy@lumniverse.com">Write to us</a>.</p>
+          <Eyebrow className="mb-5">FAQ</Eyebrow>
+          <h2 className="text-[34px] sm:text-[40px] font-medium tracking-[-0.045em] leading-[1.06]">Things CTOs ask before they turn it on</h2>
+          <p className="mt-5 text-[15px] text-lm-ink2 leading-relaxed">Didn’t find yours? <a className="text-lm-ink underline decoration-lm-line2 underline-offset-4 hover:decoration-lm-ink" href={DEMO_URL} target="_blank" rel="noopener noreferrer">Book 15 minutes</a> or <a className="text-lm-ink underline decoration-lm-line2 underline-offset-4 hover:decoration-lm-ink" href="mailto:privacy@lumniverse.com">write to us</a>.</p>
         </motion.div>
-        <div className="divide-y divide-lm-line2/70 border-y border-lm-line2/70">
-          {faqs.map(([q, a], i) => (
-            <motion.div key={q} {...rise(i % 3)} className="grid grid-cols-[2.5rem_1fr] gap-2 py-6">
-              <span className="font-mono text-sm text-lm-ink3 pt-0.5">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <div className="font-semibold text-[17px]">{q}</div>
-                <p className="mt-2 text-lm-ink2 leading-relaxed">{a}</p>
+        <motion.div {...rise(1)} className="border-t border-lm-line">
+          {faqs.map(([q, a], i) => {
+            const on = open === i;
+            return (
+              <div key={q} className="border-b border-lm-line">
+                <h3>
+                  <button type="button" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)} className="w-full flex items-center justify-between gap-6 py-5 text-left text-[16.5px] font-medium hover:text-lm-ink">
+                    {q}
+                    <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center transition-colors duration-300 ${on ? 'bg-lm-ink text-white' : 'border border-lm-line2 text-lm-ink2'}`}>
+                      {on ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                    </span>
+                  </button>
+                </h3>
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden">
+                      <p className="pb-6 pr-10 text-[15px] text-lm-ink2 leading-relaxed">{a}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </motion.div>
-          ))}
-        </div>
+            );
+          })}
+        </motion.div>
       </div>
     </Section>
   );
@@ -569,59 +554,148 @@ function Faq() {
 
 function End() {
   return (
-    <section className="px-5 sm:px-6 py-20 sm:py-28">
-      <motion.div {...rise()} className="max-w-6xl mx-auto">
-        <Art scene="golden" className="px-6 py-20 sm:py-28 text-center">
-          <h2 className="text-[40px] sm:text-[60px] font-semibold tracking-[-0.045em] leading-[1.02] max-w-3xl mx-auto">
-            Let your agents act. Once.
-          </h2>
-          <p className="mt-5 text-lg text-lm-ink2 max-w-xl mx-auto">See it catch real mistakes in a minute with sample agents. Then connect yours.</p>
-          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Primary>Start free <ArrowRight className="w-4 h-4" /></Primary>
+    <Section id="end-cta">
+      <div className="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] gap-10 lg:gap-0 items-center">
+        <motion.div {...rise()} className="lg:pr-14">
+          <h2 className="text-[44px] sm:text-[64px] font-medium tracking-[-0.05em] leading-[1]">Let your agents act.<br />Once.</h2>
+          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
             <CopyCommand command={TRY_COMMAND} />
+            <Note arrow="down-left" className="hidden sm:block -mt-10" delay={0.5}>sample agents, real mistakes</Note>
           </div>
-        </Art>
-      </motion.div>
-    </section>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Primary>{CALL_LABEL}</Primary>
+            <Secondary href={SIGNUP_URL}>Start watch-only</Secondary>
+          </div>
+        </motion.div>
+        <motion.div {...rise(1)} className="lg:border-l border-lm-line lg:pl-12 py-2">
+          <p className="text-[15px] text-lm-ink2 leading-relaxed">Wiring it into a LangGraph or Temporal stack? Book 15 minutes and we’ll look at your riskiest action together.</p>
+          <div className="mt-5 font-hand text-[30px] text-lm-ink leading-none -rotate-3 origin-left">Anurag</div>
+          <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-lm-ink3">Founder, Lumni</div>
+        </motion.div>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- footer ---------- */
+
+function Wordmark() {
+  const ref = useRef(null);
+  const move = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    ref.current.style.setProperty('--x', `${e.clientX - r.left}px`);
+    ref.current.style.setProperty('--y', `${e.clientY - r.top}px`);
+    ref.current.style.setProperty('--r', '220px');
+  };
+  const leave = () => ref.current.style.setProperty('--r', '0px');
+  const text = 'text-[26vw] lg:text-[300px] font-semibold tracking-[-0.07em] leading-[0.8] text-center';
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={move}
+      onMouseLeave={leave}
+      aria-hidden
+      className="relative select-none overflow-hidden h-[17vw] lg:h-[200px]"
+      style={{ '--x': '50%', '--y': '50%', '--r': '0px' }}
+      initial={{ y: 40, opacity: 0 }}
+      whileInView={{ y: 0, opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 1, ease }}
+    >
+      <div className={`${text} text-[#ececf2]`}>Lumni</div>
+      <div
+        className={`${text} absolute inset-0 text-lm-accent`}
+        style={{
+          maskImage: 'radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, transparent 100%)',
+          transition: 'mask-size .3s',
+        }}
+      >
+        Lumni
+      </div>
+    </motion.div>
   );
 }
 
 function Footer() {
   const cols = [
-    ['Product', [['The product', '#product'], ['Pricing', '#pricing'], ['Live demo', '#demo'], ['The film', '#film'], ['Log in', SIGNIN_URL]]],
-    ['Open source', [['GitHub', GITHUB_URL], ['Self-hosting', SELF_HOST_URL], ['License (FSL)', `${GITHUB_URL}/blob/main/LICENSE`]]],
-    ['Developers', [['The Lumni skill', '#skill'], ['llms.txt', '/llms.txt'], ['npm: lumniverse', NPM_URL], ['SDKs', `${GITHUB_URL}/blob/main/docs/sdk.md`]]],
-    ['Company', [['Privacy', PRIVACY_URL], ['Terms', TERMS_URL], ['Contact', 'mailto:privacy@lumniverse.com']]],
+    ['Product', [['How it works', '#how'], ['Pricing', '#pricing'], ['Live demo', '#demo'], ['The film', '#film'], ['Log in', SIGNIN_URL]]],
+    ['Developers', [['The Lumni skill', '#skill'], ['SDKs', `${GITHUB_URL}/blob/main/docs/sdk.md`], ['npm: lumniverse', NPM_URL], ['llms.txt', '/llms.txt'], ['GitHub', GITHUB_URL]]],
+    ['Company', [['Book a call', DEMO_URL], ['Contact', 'mailto:privacy@lumniverse.com'], ['Privacy', PRIVACY_URL], ['Terms', TERMS_URL]]],
   ];
   return (
-    <footer className="border-t border-lm-line px-5 sm:px-6 pt-14 pb-10">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+    <footer className="relative">
+      <div className="relative mx-auto max-w-[1320px] bg-[#fbfbfd] sm:border-x border-dashed border-lm-line2">
+        <div className="absolute inset-x-0 top-0 border-t border-dashed border-lm-line2" />
+        <div className="px-5 sm:px-10 lg:px-14 pt-14 pb-10 grid gap-10 md:grid-cols-[1.6fr_repeat(3,1fr)]">
           <div>
             <Logo />
-            <p className="mt-4 text-sm text-lm-ink2 leading-relaxed max-w-xs">Lumni checks every action your AI agents take, so each one happens once, the way you meant, and is proven after.</p>
+            <p className="mt-4 text-[14px] text-lm-ink2 leading-relaxed max-w-xs">Deterministic guardrails for the actions your AI agents take on Stripe, Shopify, ERPs and CRMs.</p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-lm-line bg-white px-2.5 py-1 font-mono text-[11.5px] text-lm-ink2">
+              <span className="w-1.5 h-1.5 rounded-full bg-lm-allow" /> watch-only by default
+            </div>
           </div>
           {cols.map(([t, links]) => (
             <div key={t}>
-              <div className="text-sm font-semibold mb-3">{t}</div>
+              <div className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-lm-ink3 mb-4">{t}</div>
               <ul className="space-y-2.5">
                 {links.map(([l, h]) => (
                   <li key={l}>
-                    <a href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="text-sm text-lm-ink2 hover:text-lm-ink">{l}</a>
+                    <a
+                      href={h}
+                      onClick={h === '#film' ? (e) => { e.preventDefault(); openFilm(); } : undefined}
+                      {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="text-[14px] text-lm-ink2 hover:text-lm-ink transition-colors"
+                    >
+                      {l}
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-        <div className="mt-12 pt-6 border-t border-lm-line flex flex-col sm:flex-row gap-3 justify-between text-sm text-lm-ink3">
+        <div className="mx-5 sm:mx-10 lg:mx-14 py-5 border-t border-lm-line flex flex-col sm:flex-row gap-3 justify-between text-[13px] text-lm-ink3">
           <span>© {new Date().getFullYear()} Chainslice Inc · Lumni</span>
           <span className="flex items-center gap-5">
             <a href="mailto:privacy@lumniverse.com" className="hover:text-lm-ink">privacy@lumniverse.com</a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-lm-ink"><Github className="w-4 h-4" /></a>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Anurag Vishwa on LinkedIn" className="hover:text-lm-ink"><Linkedin className="w-4 h-4" /></a>
+            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-lm-ink">Back to top ↑</a>
           </span>
         </div>
+        <Wordmark />
       </div>
     </footer>
+  );
+}
+
+/* ---------- mobile: the main action stays in reach ---------- */
+
+function StickyCta() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      const hero = document.getElementById('hero-cta');
+      const end = document.getElementById('end-cta');
+      const past = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+      const atEnd = end ? end.getBoundingClientRect().top < window.innerHeight : false;
+      setShow(past && !atEnd);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+  }, []);
+  return (
+    <div
+      aria-hidden={!show}
+      className={`md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-lm-line bg-[#fbfbfd]/95 backdrop-blur px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] transition-transform duration-300 ${show ? 'translate-y-0' : 'translate-y-full'}`}
+    >
+      <a href={DEMO_URL} target="_blank" rel="noopener noreferrer" tabIndex={show ? 0 : -1} className="flex items-center justify-center gap-2 rounded-[10px] bg-lm-accent px-5 py-3 text-[15px] font-medium text-white">
+        {CALL_LABEL}
+      </a>
+      <p className="mt-1.5 text-center text-xs text-lm-ink2">Starts watch-only · never blocks day 1</p>
+    </div>
   );
 }

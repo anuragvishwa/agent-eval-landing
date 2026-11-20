@@ -4,19 +4,135 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Lumni stops AI agents from refunding twice, writing stale data and colliding with each other and with people, and proves what really happened. 14-day trial." />
-    <meta property="og:title" content="Lumni: agents that act once, the way you meant" />
-    <meta property="og:description" content="The coordination layer for AI agents. Stops duplicate, stale and colliding actions, and proves the outcome." />
+    <meta name="description" content="Detect duplicate actions, conflicting updates, and false success claims across your business systems. Start in watch-only mode in minutes." />
+    <meta property="og:title" content="Lumni: Catch AI agent failures that look like success" />
+    <meta property="og:description" content="Detect duplicate actions, conflicting updates, and false success claims across your business systems. Start in watch-only mode in minutes." />
     <meta property="og:image" content="https://lumniverse.com/lumni/og.png" />
     <meta property="og:url" content="https://lumniverse.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://lumniverse.com/" />
+    <link rel="alternate" type="text/markdown" href="https://lumniverse.com/index.md" title="Lumni, as plain text for AI agents" />
+    <link rel="alternate" type="text/plain" href="https://lumniverse.com/llms.txt" title="llms.txt" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://lumniverse.com/#org",
+          "name": "Lumni",
+          "legalName": "Chainslice Inc",
+          "url": "https://lumniverse.com/",
+          "logo": "https://lumniverse.com/favicon.svg",
+          "email": "privacy@lumniverse.com",
+          "sameAs": [
+            "https://github.com/lumnihq/lumni",
+            "https://www.npmjs.com/package/lumniverse"
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Lumni",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web, Linux, macOS (self-hosted with Docker Compose)",
+          "url": "https://lumniverse.com/",
+          "description": "Lumni checks every action your AI agents take before it runs: it stops repeats like double refunds, stale writes and collisions with people, asks you about risky actions, and proves the result in the app.",
+          "publisher": {
+            "@id": "https://lumniverse.com/#org"
+          },
+          "offers": [
+            {
+              "@type": "Offer",
+              "name": "Watch-only",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "1,000 events a month included, watch-only (never blocks), SDKs, MCP and the coding-agent skill"
+            },
+            {
+              "@type": "Offer",
+              "name": "Production",
+              "price": "299",
+              "priceCurrency": "USD",
+              "description": "$299 a month plus $0.003 per event up to 1M, then $0.002 per event. Stops repeats, stale writes and collisions; Slack approvals; read-back verification"
+            },
+            {
+              "@type": "Offer",
+              "name": "Enterprise",
+              "description": "Custom pricing tailored to your team. Lumni wired into your stack in 48 hours, a Shadow-Mode Risk Report, custom read-back verifiers and a dedicated Slack channel. $0 if no real bug is caught in week 1."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Will Lumni break my agents on day one?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. New workspaces only watch: Lumni records what it would have stopped and lets everything through until you turn protection on, per action."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What do we do for Enterprise teams?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In 48 hours we wire Lumni into your LangGraph, Temporal or MCP stack in watch-only and send you the Shadow-Mode Risk Report. We build read-back verifiers for the systems you use (Stripe, Shopify, your ERP or CRM) and work with you in a dedicated Slack channel. If we don't catch a real bug in week 1, you pay $0."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does an AI decide what gets stopped?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Whether an action runs is decided by plain, deterministic rules: the same effect twice, data that changed, someone else on the record, or a rule you set. There is no model in the path, so there is no LLM latency."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What counts as an event?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "One call from an agent asking about an action it's about to take. Reads, dashboards and people using the console are free."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What's the difference between try and init?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "try runs sample agents in a sample workspace so you can see Lumni catch real mistakes. init connects your own agent to your real workspace, in watch-only."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is my data safe? Can we self-host?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each workspace is isolated, keys are hashed, and we never sell your data or train on it. The source is on GitHub if you run it yourself."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I disconnect a machine?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Settings, then Machines and keys. Each connected machine has a Disconnect button; it's refused from its next call."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <title>Lumni: agents that act once, the way you meant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+    <title>Lumni: Catch AI agent failures that look like success</title>
     <!-- Microsoft Clarity -->
     <script type="text/javascript">
       (function(c,l,a,r,i,t,y){

@@ -51,8 +51,8 @@ export function Catalog() {
   return (
     <div className="grid md:grid-cols-2 gap-4">
       {groups.map((g, gi) => (
-        <motion.div key={g.name} {...rise(gi)} className="rounded-3xl bg-white border border-lm-line p-5 sm:p-6">
-          <div className="text-sm font-semibold text-lm-accent mb-4">{g.name}</div>
+        <motion.div key={g.name} {...rise(gi)} className="rounded-2xl bg-white border border-lm-line p-5 sm:p-6">
+          <div className="font-mono text-[12px] uppercase tracking-[0.08em] text-lm-accent mb-4">{g.name}</div>
           <div className="divide-y divide-lm-line">
             {g.items.map(([Icon, title, example, fix]) => (
               <div key={title} className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0">

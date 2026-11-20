@@ -9,11 +9,14 @@ export const FILM_POSTER = '/lumni/contracts-film-poster.webp';
 export const openFilm = () => { window.location.hash = 'film'; };
 
 export function Film() {
-  const [open, setOpen] = useState(() => window.location.hash === '#film');
+  // Starts closed so the prerendered page and the first client render match;
+  // the effect below opens it when the address is /#film.
+  const [open, setOpen] = useState(false);
   const video = useRef(null);
 
   useEffect(() => {
     const sync = () => setOpen(window.location.hash === '#film');
+    sync();
     const esc = (e) => { if (e.key === 'Escape' && window.location.hash === '#film') close(); };
     window.addEventListener('hashchange', sync);
     document.addEventListener('keydown', esc);

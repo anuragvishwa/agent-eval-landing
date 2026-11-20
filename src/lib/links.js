@@ -9,3 +9,4 @@ export const SELF_HOST_URL = `${GITHUB_URL}/blob/main/docs/self-hosting.md`;
 export const NPM_URL = 'https://www.npmjs.com/package/lumniverse';
 export const DEMO_URL = 'https://cal.com/anuragvishwa/30min';
 export const TRY_COMMAND = 'npx lumniverse try';
+export const LINKEDIN_URL = 'https://linkedin.com/in/anurag-vishwa';

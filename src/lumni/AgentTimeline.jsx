@@ -16,41 +16,44 @@ const APPS = {
   SF: { l: 'SF', bg: '#0b9be3' }, // Salesforce
   PG: { l: 'PG', bg: '#336791' }, // Postgres
   QB: { l: 'QB', bg: '#2ca01c' }, // QuickBooks
+  G: { l: 'G', bg: '#0f1a2b' }, // Gorgias
+  NS: { l: 'NS', bg: '#125580' }, // NetSuite
+  HS: { l: 'HS', bg: '#ff7a59' }, // HubSpot
 };
 
 const LANES = [
   { name: 'Support agent', sub: 'LangGraph', Icon: Headphones },
   { name: 'Billing agent', sub: 'OpenAI Agents', Icon: Receipt },
   { name: 'Pricing agent', sub: 'Temporal', Icon: Tag },
-  { name: 'Ana', sub: 'Person · RevOps', Icon: User, person: true },
-  { name: 'Sales agent', sub: 'MCP', Icon: Briefcase },
+  { name: 'Ana', sub: 'Human rep · Support', Icon: User, person: true },
+  { name: 'Retention agent', sub: 'MCP', Icon: Briefcase },
   { name: 'Ops agent', sub: 'Claude Code', Icon: Server },
 ];
 
 // segs: [time, state]; the bar shows the last state whose time has passed.
 const BARS = [
-  { id: 'ticket', lane: 0, label: 'Reply to ticket #1183', app: 'Z', start: -30, end: -17, segs: [[-99, 'done']] },
-  { id: 'refundA', lane: 0, label: 'Refund order #4821', app: 'S', start: -14, end: 3, segs: [[-99, 'running'], [3, 'done'], [17.6, 'proven']] },
+  { id: 'ticket', lane: 0, label: 'Reply to Zendesk #1177', app: 'Z', start: -30, end: -17, segs: [[-99, 'done']] },
+  { id: 'refundA', lane: 0, label: 'Stripe refund $840 · Order #4821', app: 'S', start: -14, end: 3, segs: [[-99, 'running'], [3, 'done'], [17.6, 'proven']] },
   { id: 'invoice', lane: 1, label: 'Invoice run', app: 'QB', start: -28, end: -12, segs: [[-99, 'done']] },
-  { id: 'refundB', lane: 1, label: 'Refund order #4821', app: 'S', start: -8, end: 3.3, segs: [[-99, 'running'], [3.3, 'stopped']] },
+  { id: 'refundB', lane: 1, label: 'Stripe refund $840 · Order #4821', app: 'S', start: -8, end: 3.3, segs: [[-99, 'running'], [3.3, 'stopped']] },
   { id: 'report', lane: 2, label: 'Weekly margin report', app: 'PG', start: -27, end: -12, segs: [[-99, 'done']] },
   { id: 'price', lane: 2, label: 'Set Pro plan to $45', app: 'PG', start: -4, end: 11.6, segs: [[-99, 'running'], [6.6, 'reread'], [8.8, 'running'], [11.6, 'done']] },
-  { id: 'ana', lane: 3, label: 'Editing Umbrella Corp', app: 'SF', start: 0, end: 12.6, segs: [[-99, 'person'], [12.6, 'done']] },
-  { id: 'leads', lane: 4, label: 'Lead research', app: 'SF', start: -27, end: -9, segs: [[-99, 'done']] },
-  { id: 'upgrade', lane: 4, label: 'Upgrade Umbrella Corp', app: 'SF', start: -1, end: 16.2, segs: [[-99, 'running'], [8.6, 'wait'], [12.7, 'running'], [16.2, 'done']] },
-  { id: 'reply', lane: 0, label: 'Reply to ticket #1190', app: 'Z', start: 15.2, end: null, segs: [[-99, 'running']] },
+  { id: 'ana', lane: 3, label: 'Editing Gorgias ticket #1183', app: 'G', start: 0, end: 12.6, segs: [[-99, 'person'], [12.6, 'done']] },
+  { id: 'leads', lane: 4, label: 'Churn-risk scan', app: 'HS', start: -27, end: -9, segs: [[-99, 'done']] },
+  { id: 'upgrade', lane: 4, label: 'Credit note · Gorgias #1183', app: 'G', start: -1, end: 16.2, segs: [[-99, 'running'], [8.6, 'wait'], [12.7, 'running'], [16.2, 'done']] },
+  { id: 'reply', lane: 0, label: 'Reply to Zendesk #1190', app: 'Z', start: 15.2, end: null, segs: [[-99, 'running']] },
   { id: 'dunning', lane: 1, label: 'Dunning emails', app: 'QB', start: 13.4, end: null, segs: [[-99, 'running']] },
   { id: 'audit', lane: 2, label: 'Discount audit', app: 'PG', start: 16.4, end: null, segs: [[-99, 'running']] },
-  { id: 'renewal', lane: 4, label: 'Renewal email · Initech', app: 'SF', start: 17.8, end: null, segs: [[-99, 'running']] },
+  { id: 'renewal', lane: 4, label: 'Renewal email · HubSpot deal #7731', app: 'HS', start: 17.8, end: null, segs: [[-99, 'running']] },
   { id: 'sync', lane: 5, label: 'Sync CRM', app: 'SF', start: -27, end: -15, segs: [[-99, 'failed']] },
-  { id: 'big', lane: 5, label: 'Refund $900 · Globex', app: 'S', start: -9, end: 17.2, segs: [[-99, 'needs'], [15.5, 'running'], [17.2, 'done']] },
+  { id: 'big', lane: 5, label: 'Pay NetSuite AP invoice #9021', app: 'NS', start: -9, end: 17.2, segs: [[-99, 'needs'], [15.5, 'running'], [17.2, 'done']] },
 ];
 
 const TIPS = [
-  { bar: 'refundB', from: 3.4, to: 7.0, title: 'Lumni · stopped a repeat', lines: ['Support agent refunded order #4821 at 2:14:09', '$64 kept. Stripe never saw the copy.'] },
+  { bar: 'refundB', from: 3.4, to: 7.0, title: 'Lumni · stopped a repeat', lines: ['Support agent refunded order #4821 at 2:14:09', '$840 kept. Stripe never saw the copy.'] },
   { bar: 'price', from: 6.8, to: 9.5, title: 'Lumni · looked again', lines: ['The price list changed after the agent read it', 'It re-read v42, then wrote $45'] },
-  { bar: 'upgrade', from: 9.6, to: 12.6, title: 'Lumni · waiting its turn', lines: ['Ana is editing Umbrella Corp', 'Sales agent goes after she saves'] },
-  { bar: 'refundA', from: 17.7, to: 20.4, title: 'Lumni · proven', lines: ['Refund re_31c9 found in Stripe', 'Matches what the agent reported'] },
+  { bar: 'upgrade', from: 9.6, to: 12.6, title: 'Lumni · waiting its turn', lines: ['A human rep is editing Gorgias #1183', 'Retention agent goes after she saves'] },
+  { bar: 'refundA', from: 17.7, to: 20.4, title: 'Lumni · proven', lines: ['Refund re_31c9 for $840 found in Stripe', 'Matches what the agent reported'] },
 ];
 
 export const STEPS = [
@@ -242,7 +245,7 @@ export function AgentTimeline({ onStep, seekRef }) {
 
   return (
     <div>
-      <div ref={outer} className="w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ height: (ROW_H * LANES.length + 110) * scale }}>
+      <div ref={outer} tabIndex={0} role="region" aria-label="A day of agent actions in Lumni, scrollable" className="w-full focus-visible:outline-2 focus-visible:outline-lm-accent overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ height: (ROW_H * LANES.length + 110) * scale }}>
         <div style={{ width: DESIGN_W * scale, overflow: 'hidden' }}>
         <div
           data-t={t.toFixed(2)}
@@ -335,8 +338,8 @@ export function AgentTimeline({ onStep, seekRef }) {
                     className="absolute w-[272px] rounded-2xl bg-white border border-[#ececf0] shadow-[0_20px_50px_-12px_rgba(16,16,30,0.3)] p-4"
                     style={{ left: TRACK_W - 272, top: 5 * ROW_H - 136, opacity: Math.min(1, (t - 13.1) / 0.18, (15.55 - t) / 0.12), zIndex: 6 }}
                   >
-                    <div className="text-[15px] font-semibold">Refund $900 to Globex?</div>
-                    <p className="mt-1 text-[13px] text-lm-ink2 leading-snug">Over your $500 rule. Ops agent asked 4 min ago. Nothing else touched this order.</p>
+                    <div className="text-[15px] font-semibold">Pay $1,840 on NetSuite invoice #9021?</div>
+                    <p className="mt-1 text-[13px] text-lm-ink2 leading-snug">Over your $500 rule. Ops agent asked 4 min ago. Nothing else touched this invoice.</p>
                     <div className="mt-3 flex justify-end gap-2">
                       <span className="rounded-lg border border-[#ececf0] px-3 py-1.5 text-[13px] font-medium">Reject</span>
                       <span className={`rounded-lg px-3 py-1.5 text-[13px] font-medium text-white transition-transform ${pressed ? 'bg-black scale-95' : 'bg-lm-ink'}`}>Approve</span>
