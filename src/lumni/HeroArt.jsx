@@ -129,7 +129,7 @@ export function HeroArt() {
 
   return (
     <MotionConfig reducedMotion="never">
-    <svg viewBox="-110 -120 560 400" className="w-full h-auto overflow-visible" role="img" aria-label="An agent's refund passes through Lumni once; its repeat is stopped before it reaches Stripe">
+    <svg viewBox="-75 -78 470 340" className="w-full h-auto overflow-visible" role="img" aria-label="An agent's refund passes through Lumni once; its repeat is stopped before it reaches Stripe">
       <defs>
         <linearGradient id="ha-indigo-top" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8b80ff" />

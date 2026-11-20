@@ -115,7 +115,7 @@ function Hero() {
             WebkitMaskImage: 'radial-gradient(70% 60% at 50% 78%, #000 30%, transparent 75%)',
           }}
         />
-        <div className="relative px-5 sm:px-10 pt-12 sm:pt-16 text-center">
+        <div className="relative px-5 sm:px-10 pt-8 sm:pt-10 text-center">
           <motion.div {...intro(0)} className="flex justify-center">
             <a
               href="#film"
@@ -128,7 +128,7 @@ function Hero() {
             </a>
           </motion.div>
           {/* The headline paints without a fade: it is the page's largest text. */}
-          <h1 className="mt-7 mx-auto max-w-[1020px] text-[38px] sm:text-[58px] lg:text-[68px] font-medium tracking-[-0.05em] leading-[1.02]">
+          <h1 className="mt-5 mx-auto max-w-[960px] text-[38px] sm:text-[54px] lg:text-[62px] font-medium tracking-[-0.05em] leading-[1.02]">
             Catch AI agent failures that{' '}
             <span className="relative inline-block text-lm-accent">
               look like success
@@ -138,10 +138,10 @@ function Hero() {
             </span>
             .
           </h1>
-          <p className="mt-6 mx-auto max-w-[640px] text-[17px] sm:text-[19px] text-lm-ink2 leading-relaxed">
+          <p className="mt-5 mx-auto max-w-[640px] text-[17px] sm:text-[18px] text-lm-ink2 leading-relaxed">
             Detect duplicate actions, conflicting updates, and false success claims across your business systems. Start in watch-only mode in minutes.
           </p>
-          <motion.div {...intro(0.15)} id="hero-cta" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <motion.div {...intro(0.15)} id="hero-cta" className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Primary>{CALL_LABEL}</Primary>
             <CopyCommand command={TRY_COMMAND} />
           </motion.div>
@@ -150,8 +150,8 @@ function Hero() {
           </motion.p>
         </div>
 
-        <div className="relative mx-auto max-w-[760px] px-4 sm:px-10 mt-6 sm:mt-2 pb-6">
-          <Note className="hidden md:block absolute left-[-40px] lg:left-[-150px] top-[26%]" delay={1.4}>
+        <div className="relative mx-auto w-full max-w-[560px] sm:w-[clamp(320px,calc((100svh_-_505px)_*_1.38),620px)] sm:max-w-none px-4 sm:px-0 mt-6 sm:mt-4 pb-6">
+          <Note className="hidden md:block absolute left-[-150px] lg:left-[-215px] top-[24%]" delay={1.4}>
             the little indigo block?<br />that’s the whole product
           </Note>
           <HeroArt />
