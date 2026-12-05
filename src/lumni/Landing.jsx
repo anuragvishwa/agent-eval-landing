@@ -656,7 +656,7 @@ function Footer() {
           ))}
         </div>
         <div className="mx-5 sm:mx-10 lg:mx-14 py-5 border-t border-lm-line flex flex-col sm:flex-row gap-3 justify-between text-[13px] text-lm-ink3">
-          <span>© {new Date().getFullYear()} Chainslice Inc · Lumni</span>
+          <span>© {new Date().getFullYear()} Lumni</span>
           <span className="flex items-center gap-5">
             <a href="mailto:privacy@lumniverse.com" className="hover:text-lm-ink">privacy@lumniverse.com</a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-lm-ink"><Github className="w-4 h-4" /></a>

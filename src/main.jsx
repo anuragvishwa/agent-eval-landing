@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { VideoPage } from './pages/VideoPage.jsx'
+import { HydraquipPage, HYDRAQUIP_PATH } from './pages/HydraquipPage.jsx'
 
 const tree = (
   <StrictMode>
@@ -11,6 +12,7 @@ const tree = (
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/video" element={<VideoPage />} />
+        <Route path={HYDRAQUIP_PATH} element={<HydraquipPage />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>
